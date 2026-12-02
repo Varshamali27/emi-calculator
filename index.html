@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f5f9;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .calculator {
+            max-width: 450px;
+            margin: 30px auto;
+            padding: 25px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #23466b;
+        }
+
+        p {
+            color: #555;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 22px;
+            background-color: #245b8f;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #19436b;
+        }
+
+        #result {
+            display: none;
+            margin-top: 22px;
+            padding: 15px;
+            background-color: #edf5fc;
+            border-radius: 6px;
+        }
+
+        #result h2 {
+            color: #23466b;
+            text-align: center;
+        }
+
+        #message {
+            color: #c0392b;
+            font-size: 14px;
+        }
+
+        .note {
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+
+        <h1>EMI Calculator</h1>
+        <p>Calculate your monthly loan payment</p>
+
+        <label for="amount">Loan Amount (₹)</label>
+        <input type="number" id="amount" placeholder="Enter loan amount" min="1">
+
+        <label for="rate">Annual Interest Rate (%)</label>
+        <input type="number" id="rate" placeholder="Enter interest rate" min="0" step="0.01">
+
+        <label for="tenure">Loan Tenure (Months)</label>
+        <input type="number" id="tenure" placeholder="Enter tenure in months" min="1" step="1">
+
+        <button onclick="calculateEMI()">Calculate EMI</button>
+
+        <p id="message"></p>
+
+        <div id="result">
+            <h2>Your EMI Details</h2>
+            <p>Monthly EMI: <strong id="emi"></strong></p>
+            <p>Total Interest: <strong id="interest"></strong></p>
+            <p>Total Payment: <strong id="total"></strong></p>
+        </div>
+
+        <p class="note">
+            Note: This is an estimated EMI calculation.
+            Actual loan payments may vary depending on the lender.
+        </p>
+
+    </div>
+
+    <script>
+        function calculateEMI() {
+
+            let amount = Number(document.getElementById("amount").value);
+            let rate = Number(document.getElementById("rate").value);
+            let tenure = Number(document.getElementById("tenure").value);
+
+            let message = document.getElementById("message");
+            let result = document.getElementById("result");
+
+            message.textContent = "";
+            result.style.display = "none";
+
+            if (
+                !Number.isFinite(amount) ||
+                !Number.isFinite(rate) ||
+                !Number.isFinite(tenure) ||
+                amount <= 0 ||
+                rate < 0 ||
+                tenure <= 0 ||
+                !Number.isInteger(tenure)
+            ) {
+                message.textContent = "Please enter valid loan details.";
+                return;
+            }
+
+            let monthlyRate = rate / 12 / 100;
+            let emi;
+
+            if (monthlyRate === 0) {
+                emi = amount / tenure;
+            } else {
+                let power = Math.pow(1 + monthlyRate, tenure);
+
+                emi = (amount * monthlyRate * power) / (power - 1);
+            }
+
+            let totalPayment = emi * tenure;
+            let totalInterest = totalPayment - amount;
+
+            function formatMoney(value) {
+                return value.toLocaleString("en-IN", {
+                    style: "currency",
+                    currency: "INR",
+                    maximumFractionDigits: 2
+                });
+            }
+
+            document.getElementById("emi").textContent =
+                formatMoney(emi);
+
+            document.getElementById("interest").textContent =
+                formatMoney(totalInterest);
+
+            document.getElementById("total").textContent =
+                formatMoney(totalPayment);
+
+            result.style.display = "block";
+        }
+    </script>
+
+</body>
+</html>
